@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalo de San Valentín Final</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="card-container">
+
+        <div id="start-screen">
+            <div class="interactive-heart-btn" id="startBtn">
+                <div class="heart-shape-visual"></div>
+                <div class="text-container">
+                    <span class="heart-text">San Valentín</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="main-scene" class="hidden">
+            <div class="floor-line"></div>
+            <div id="falling-dot"></div>
+
+            <div id="tree-container">
+                 <svg viewBox="0 0 400 400" id="tree-svg" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <style>
+                            .tree-path { fill: none; stroke: #8B4513; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+                            .trunk-path { stroke-width: 18; }
+                        </style>
+                    </defs>
+                    <path class="tree-path trunk-path svg-animate" d="M200,400 C200,350 180,250 200,150" />
+                    <g id="svg-branches">
+                        <path class="tree-path svg-animate branch-delay-1" d="M200,280 C160,260 120,280 100,240" />
+                        <path class="tree-path svg-animate branch-delay-2" d="M200,220 C240,200 280,220 300,180" />
+                        <path class="tree-path svg-animate branch-delay-3" d="M190,180 C150,160 130,120 140,80" />
+                        <path class="tree-path svg-animate branch-delay-4" d="M210,160 C250,140 270,100 260,60" />
+                    </g>
+                </svg>
+
+                <div id="leaves-crown"></div>
+            </div>
+
+            <div id="final-text-content">
+                <div class="message-box">
+                    <p class="msg-line line-1">Para el amor de mi vida:</p>
+                    <p class="msg-line line-2">"Yo no sabía que seria un placer</p>
+                    <p class="msg-line line-3">Quedarme para pasarme la vida contigo"</p>
+                    <p class="msg-line line-4 song-credit">Mortales - Hard GZ</p>
+                </div>
+
+                <div class="counter-box">
+                    <p class="counter-title">Todo esto comenzo hace...</p>
+                    <div id="timer">Cargando...</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

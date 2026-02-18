@@ -1,0 +1,253 @@
+:root {
+    --bg-color: #F5E6D8;
+    --primary-red: #D92525;
+    --tree-brown: #8B4513;
+    --text-color: #4A4A4A;
+    --bg-gradient: radial-gradient(circle at center, #ff4d6d 0%, #590d22 100%);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh; /* Altura completa de la ventana */
+    height: 100dvh; /* Altura dinámica para móviles (evita problemas con la barra de url) */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-gradient);
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+}
+
+.card-container {
+    width: 95%;
+    height: 95%;
+    max-width: 1600px; /* Que no se haga infinito en pantallas ultra anchas */
+    background-color: var(--bg-color);
+    border-radius: 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    border: 4px solid #590d22;
+}
+
+.hidden { display: none !important; }
+
+/* --- ESCENA 1: INICIO --- */
+#start-screen {
+    width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center;
+    position: absolute; top: 0; left: 0; z-index: 10;
+    transition: opacity 0.5s ease;
+}
+
+.interactive-heart-btn {
+    display: flex; flex-direction: column; /* Texto debajo del corazón en móvil */
+    align-items: center; cursor: pointer; position: relative; gap: 20px;
+    transition: transform 0.3s ease;
+}
+.interactive-heart-btn:hover { transform: scale(1.05); }
+
+.heart-shape-visual {
+    position: relative; width: 60px; height: 60px;
+    background-color: var(--primary-red); transform: rotate(-45deg);
+    transition: all 0.4s ease-in;
+    margin-bottom: 10px;
+}
+.heart-shape-visual::before, .heart-shape-visual::after {
+    content: ''; position: absolute; width: 60px; height: 60px;
+    background-color: var(--primary-red); border-radius: 50%;
+}
+.heart-shape-visual::before { top: -30px; left: 0; }
+.heart-shape-visual::after { left: 30px; top: 0; }
+
+.heart-shape-visual.vanish { transform: rotate(-45deg) scale(0); opacity: 0; }
+.text-container { transition: opacity 0.4s ease; text-align: center;}
+.heart-text { font-size: 2rem; font-weight: 800; color: var(--primary-red); }
+
+/* --- ESCENA 2: PRINCIPAL --- */
+#main-scene { width: 100%; height: 100%; position: relative; }
+
+/* SUELO */
+.floor-line {
+    position: absolute; bottom: 10%; left: 5%; width: 90%; height: 5px;
+    background-color: #5c4b4b; transform: scaleX(0); transform-origin: center; border-radius: 2px;
+    z-index: 1;
+}
+.floor-line.show { animation: drawLine 0.8s ease forwards; }
+@keyframes drawLine { to { transform: scaleX(1); } }
+
+/* PUNTO QUE CAE */
+#falling-dot {
+    position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+    background-color: var(--primary-red); border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0); z-index: 5;
+}
+#falling-dot.fall { animation: appearAndFall 1s cubic-bezier(0.6, 0.04, 0.98, 0.34) forwards; }
+
+/* La caída debe calcularse en base a porcentajes para ser responsive */
+@keyframes appearAndFall {
+    0% { transform: translate(-50%, -50%) scale(0); }
+    10% { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, 35vh) scale(1); opacity: 0; } /* Cae un 35% de la altura de pantalla */
+}
+
+/* CONTENEDOR ÁRBOL */
+#tree-container {
+    position: absolute;
+    bottom: 11%; /* Justo encima del suelo */
+    left: 50%;
+    /* El truco: Usar 'vmin' hace que el tamaño dependa del lado más pequeño de la pantalla */
+    width: 60vmin;
+    height: 60vmin;
+    transform: translateX(-50%);
+    transition: transform 2.5s ease-in-out;
+    z-index: 2;
+}
+
+/* ÁRBOL SVG */
+#tree-svg {
+    width: 100%; height: 100%; position: absolute; bottom: 0; left: 0; z-index: 2; overflow: visible;
+}
+.svg-animate { stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 2s ease-out; }
+.svg-animate.draw { stroke-dashoffset: 0; }
+.branch-delay-1.draw { transition-delay: 0.5s; }
+.branch-delay-2.draw { transition-delay: 0.7s; }
+.branch-delay-3.draw { transition-delay: 1.0s; }
+.branch-delay-4.draw { transition-delay: 1.2s; }
+
+/* HOJAS */
+#leaves-crown {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 3;
+}
+.leaf {
+    position: absolute; width: 3.5vmin; height: 3.5vmin; /* Tamaño relativo a la pantalla */
+    transform: rotate(-45deg); opacity: 0;
+    animation: popLeaf 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.leaf::before, .leaf::after {
+    content: ''; position: absolute; width: 100%; height: 100%; background-color: inherit; border-radius: 50%;
+}
+.leaf::before { top: -50%; left: 0; }
+.leaf::after { left: 50%; top: 0; }
+
+@keyframes popLeaf {
+    from { transform: translate(-50%, -50%) scale(0) rotate(var(--start-rot)); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1) rotate(var(--end-rot)); opacity: 0.85; }
+}
+
+.leaf.flying { animation: floatAway 6s linear forwards; z-index: 4; }
+
+@keyframes floatAway {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg); }
+    5% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(calc(-50% - 100vw), calc(-50% + 10vh)) rotate(-360deg); } /* Vuela el ancho de la pantalla */
+}
+
+/* TEXTO FINAL (CONTENEDOR) */
+#final-text-content {
+    position: absolute;
+    /* Por defecto (PC) a la izquierda */
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10%;
+    width: 40%;
+    color: var(--text-color);
+    opacity: 0;
+    transition: opacity 1s ease 2s;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+#final-text-content.show { opacity: 1; }
+
+.message-box p {
+    margin: 1vh 0;
+    font-size: clamp(1rem, 2.5vw, 2rem); /* Fuente adaptable: min 1rem, ideal 2.5vw, max 2rem */
+    opacity: 0; transform: translateY(25px); font-weight: 700;
+    line-height: 1.4;
+}
+.message-box p.show-line { animation: fadeUpText 1s ease forwards; }
+
+.line-1.show-line { animation-delay: 0.5s; }
+.line-2.show-line { animation-delay: 1.5s; }
+.line-3.show-line { animation-delay: 2.5s; }
+.line-4.show-line { animation-delay: 3.5s; } /* Crédito */
+
+.song-credit {
+    font-size: 0.8em !important;
+    text-align: right;
+    display: block;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+@keyframes fadeUpText { to { opacity: 1; transform: translateY(0); } }
+
+/* CONTADOR */
+.counter-box { margin-top: 3vh; border-top: 2px solid #5c4b4b25; padding-top: 2vh; }
+.counter-title { font-size: clamp(0.9rem, 2vw, 1.3rem); margin-bottom: 10px; font-weight: 700; }
+#timer {
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    font-weight: 800; color: var(--primary-red);
+}
+
+/* =========================================
+   MEDIA QUERIES (AQUÍ ESTÁ LA MAGIA)
+   ========================================= */
+
+/* 1. ESTILO DE ESCRITORIO (PC) */
+@media (min-width: 900px) {
+    /* El árbol se mueve a la DERECHA */
+    #tree-container.moved-right {
+        transform: translateX(60%);
+    }
+}
+
+/* 2. ESTILO DE MÓVIL / TABLET (VERTICAL) */
+@media (max-width: 899px) {
+    .card-container {
+        width: 100%; height: 100%; border-radius: 0; border: none; /* Pantalla completa en móvil */
+    }
+
+    /* El árbol es un poco más grande en móvil */
+    #tree-container {
+        width: 80vw; height: 80vw;
+        bottom: 45%; /* Empieza un poco más arriba del suelo visual */
+    }
+
+    /* En móvil, el árbol NO se mueve a la derecha, se mueve ARRIBA */
+    #tree-container.moved-right {
+        transform: translate(-50%, -20vh); /* Sube hacia arriba para dejar sitio al texto */
+    }
+
+    /* El texto se coloca ABAJO y centrado */
+    #final-text-content {
+        top: auto;
+        bottom: 5%;
+        left: 5%;
+        width: 90%;
+        text-align: center;
+        transform: none; /* Quitamos el centrado vertical de PC */
+    }
+
+    .song-credit { text-align: center; margin-top: 5px; }
+
+    .message-box p { font-size: 1.2rem; }
+    #timer { font-size: 1.1rem; display: block; white-space: normal;}
+
+    .floor-line { bottom: 45%; } /* Subimos el suelo visualmente */
+
+    /* Ajustamos la caída del punto para que coincida con el nuevo suelo */
+    @keyframes appearAndFall {
+        0% { transform: translate(-50%, -50%) scale(0); }
+        10% { transform: translate(-50%, -50%) scale(1); }
+        100% { transform: translate(-50%, 5vh) scale(1); opacity: 0; }
+    }
+}

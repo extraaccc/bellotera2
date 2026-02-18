@@ -13,9 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const finalTextContent = document.getElementById('final-text-content');
     const messageLines = document.querySelectorAll('.msg-line');
 
-    // --- FECHA (AQUÍ PONES TU FECHA) ---
-    // Año, Mes (¡recuerda que Enero es 0, Septiembre es 8!), Día
-    const startDate = new Date(2024, 7, 2);
+    // --- FECHA ---
+    // Año 2024, Mes 7 (Agosto), Día 2, Hora 18 (6:00 PM), Minutos 0, Segundos 0
+    const startDate = new Date(2024, 7, 2, 18, 0, 0);
 
     // --- SECUENCIA ---
     startBtn.addEventListener('click', () => {
@@ -25,8 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             startScreen.classList.add('hidden');
             mainScene.classList.remove('hidden');
-            // Forzar reflujo para reiniciar animaciones CSS si es necesario
-            void mainScene.offsetWidth;
+            void mainScene.offsetWidth; // Reinicia el flujo para animaciones
             floorLine.classList.add('show');
             fallingDot.classList.add('fall');
         }, 500);
@@ -40,11 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1500);
 
         setTimeout(() => {
-            // Esta clase 'moved-right' ahora se comporta diferente en móvil gracias al CSS
             treeContainer.classList.add('moved-right');
             finalTextContent.classList.add('show');
             messageLines.forEach(line => line.classList.add('show-line'));
-
             startFloatingLeaves();
         }, 7000);
     });
@@ -52,7 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- GENERACIÓN HOJAS ÁRBOL ---
     function startLeafGeneration() {
         const colors = ['#D92525', '#FF4D4D', '#DC143C', '#FF69B4', '#FFB6C1', '#C71585', '#E91E63'];
-        // Ajustamos cantidad según dispositivo (menos en móvil para rendimiento)
         const isMobile = window.innerWidth < 900;
         const totalLeaves = isMobile ? 120 : 200;
         const batchSize = isMobile ? 8 : 15;
@@ -66,10 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 leaf.classList.add('leaf');
 
                 const angle = Math.random() * Math.PI * 2;
-                // Radio basado en el tamaño actual del contenedor
                 const radius = Math.sqrt(Math.random()) * (treeContainer.offsetWidth / 2 * 0.85);
 
-                // Posición relativa (%)
                 const leftPos = 50 + (Math.cos(angle) * radius / treeContainer.offsetWidth * 100);
                 const topPos = 40 + (Math.sin(angle) * radius / treeContainer.offsetHeight * 100);
 
@@ -85,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (leavesGenerated < totalLeaves) {
-                setTimeout(createBatch, 200); // Generación un poco más fluida
+                setTimeout(createBatch, 200);
             }
         }
         createBatch();
@@ -99,11 +93,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const leaf = document.createElement('div');
             leaf.classList.add('leaf', 'flying');
 
-            // Nacen en la copa del árbol
             const angle = Math.random() * Math.PI * 2;
             const radius = Math.random() * (treeContainer.offsetWidth / 2 * 0.7);
-            const leftPos = 20 + (Math.cos(angle) * radius / treeContainer.offsetWidth * 100);
-            const topPos = 15 + (Math.sin(angle) * radius / treeContainer.offsetHeight * 100);
+
+            // Ajustado para centrar mejor el nacimiento de las hojas
+            const leftPos = 50 + (Math.cos(angle) * radius / treeContainer.offsetWidth * 100);
+            const topPos = 40 + (Math.sin(angle) * radius / treeContainer.offsetHeight * 100);
 
             leaf.style.left = `${leftPos}%`;
             leaf.style.top = `${topPos}%`;
@@ -123,8 +118,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date();
         const diff = now - startDate;
 
+        // Si la fecha es futura, mostramos ceros o un mensaje
         if (diff < 0) {
-             document.getElementById('timer').innerText = "¡Pronto celebraremos!";
+             document.getElementById('timer').innerText = "La cuenta empieza pronto...";
              return;
         }
 
@@ -133,7 +129,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-        // Formato condicional: Si es móvil, quizás quieras saltos de línea, pero flexbox lo maneja bien
         document.getElementById('timer').innerText =
             `${days} días ${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
     }
